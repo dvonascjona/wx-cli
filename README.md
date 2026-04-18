@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)](#安装)
 [![Rust](https://img.shields.io/badge/built%20with-Rust-orange.svg)](https://www.rust-lang.org)
 
-会话 · 聊天记录 · 搜索 · 联系人 · 群成员 · 收藏 · 统计 · 导出
+会话 · 聊天记录 · 搜索 · 联系人 · 群成员 · 收藏 · 统计 · 导出 · **收藏可视化报告**
 
 </div>
 
@@ -38,6 +38,7 @@ npx skills add jackwener/wx-cli -g
 - **毫秒级响应** — 后台 daemon 持久缓存解密数据库，mtime 不变则复用
 - **AI 友好** — 默认 YAML 输出，更省 token & 易读；`--json` 可切换为 JSON（方便 `jq` 处理等）
 - **完全本地** — 数据不出本机，实时解密，无需全量预解密
+- **收藏可视化** — `wx report` 一键生成交互式 HTML 报告（词云、热力图、月度趋势、全文搜索）
 
 ---
 
@@ -167,6 +168,30 @@ wx stats "AI群"                       # 聊天统计
 wx stats "AI群" --since 2026-01-01   # 指定时间范围
 ```
 
+### 收藏可视化报告
+
+一键生成交互式 HTML 报告，包含词云、热力图、月度趋势、来源排行、全文搜索和详情弹窗：
+
+```bash
+wx report                                         # 输出到 ~/wx-report/report.html
+wx report -o ~/Desktop/my-report                  # 指定输出目录
+wx report -t "2026 收藏回顾" --open               # 自定义标题并生成后自动打开
+```
+
+**前置条件：** Python 3.9+
+
+```bash
+pip3 install pycryptodome   # 仅首次需要
+```
+
+报告效果：
+
+| 区域 | 内容 |
+|------|------|
+| 统计卡片 | 总数、时间跨度、日均、来源数 |
+| 图表 | 月度趋势 · 类型分布 · 来源 Top 15 · 活跃热力图 · 词云 · 标签云 |
+| 收藏浏览 | 按类型/标签筛选 · 全文搜索 · 分页 · 详情弹窗（含原文链接）|
+
 ### 导出
 
 ```bash
@@ -198,13 +223,17 @@ wx daemon logs --follow
 
 ```
 wx (CLI) ──Unix socket──▶ wx-daemon (后台进程)
-                              │
-                    ┌─────────┴──────────┐
-               DBCache               联系人缓存
-           (mtime 感知复用)
+   │                           │
+   │                 ┌─────────┴──────────┐
+   │            DBCache               联系人缓存
+   │        (mtime 感知复用)
+   │
+   └── wx report ──▶ scripts/parse_favorites.py
+                           └── scripts/generate_report.py
+                                     └── report.html
 ```
 
-daemon 首次解密后将数据库和 mtime 持久化到 `~/.wx-cli/cache/`。重启后 mtime 未变则直接复用，无需重解密。
+daemon 首次解密后将数据库和 mtime 持久化到 `~/.wx-cli/cache/`。重启后 mtime 未变则直接复用，无需重解密。`wx report` 通过 IPC 获取解密后的 `favorite.db` 路径，交由 Python 脚本做完整 XML 解析和可视化渲染。
 
 ```
 ~/.wx-cli/
@@ -215,6 +244,10 @@ daemon 首次解密后将数据库和 mtime 持久化到 `~/.wx-cli/cache/`。�
 └── cache/
     ├── _mtimes.json  # mtime 索引
     └── *.db          # 解密后的数据库
+
+scripts/              # 收藏可视化脚本（wx report 调用）
+├── parse_favorites.py   # DB → JSON（兼容 WeChat 3.x/4.x，10 种收藏类型）
+└── generate_report.py   # JSON → 单文件 HTML（ECharts，无 CDN 依赖选项）
 ```
 
 ---

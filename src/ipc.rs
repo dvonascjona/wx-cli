@@ -75,6 +75,8 @@ pub enum Request {
         #[serde(skip_serializing_if = "Option::is_none")]
         query: Option<String>,
     },
+    /// 返回解密后的 favorite.db 路径（供 wx report 调用 Python 脚本使用）
+    FavDbPath,
 }
 
 

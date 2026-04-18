@@ -1153,6 +1153,13 @@ pub async fn q_new_messages(
     }))
 }
 
+/// 返回解密后的 favorite.db 路径（供 wx report 调用 Python 脚本）
+pub async fn q_fav_db_path(db: &DbCache) -> Result<Value> {
+    let path = db.get("favorite/favorite.db").await?
+        .context("找不到 favorite.db，请确认微信数据目录并运行 wx init")?;
+    Ok(json!({ "path": path.to_string_lossy() }))
+}
+
 /// 查询收藏内容（favorite/favorite.db 的 fav_db_item 表）
 pub async fn q_favorites(
     db: &DbCache,

@@ -1,4 +1,5 @@
 mod init;
+pub mod report;
 pub mod sessions;
 pub mod history;
 pub mod search;
@@ -177,6 +178,18 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// 生成微信收藏可视化 HTML 报告
+    Report {
+        /// 输出目录
+        #[arg(short = 'o', long, default_value = "~/wx-report")]
+        output: String,
+        /// 报告标题
+        #[arg(short = 't', long, default_value = "我的微信收藏报告")]
+        title: String,
+        /// 生成后自动用系统默认浏览器打开（macOS）
+        #[arg(long)]
+        open: bool,
+    },
     /// 管理 wx-daemon
     Daemon {
         #[command(subcommand)]
@@ -232,6 +245,7 @@ fn dispatch(cli: Cli) -> Result<()> {
         Commands::Favorites { limit, fav_type, query, json } => {
             favorites::cmd_favorites(limit, fav_type, query, json)
         }
+        Commands::Report { output, title, open } => report::cmd_report(output, title, open),
         Commands::Daemon { cmd } => daemon_cmd::cmd_daemon(cmd),
     }
 }

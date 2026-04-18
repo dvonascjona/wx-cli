@@ -1,6 +1,6 @@
 # wx-cli
 
-> description: "wx-cli — 从本地微信数据库查询聊天记录、联系人、会话、收藏等。用户提到微信聊天记录、联系人、消息历史、群成员、收藏内容时，使用此 skill 安装并调用 wx-cli。"
+> description: "wx-cli — 从本地微信数据库查询聊天记录、联系人、会话、收藏等，并可生成收藏可视化 HTML 报告。用户提到微信聊天记录、联系人、消息历史、群成员、收藏内容、收藏报告、收藏可视化时，使用此 skill。"
 
 ## Triggers
 
@@ -9,7 +9,8 @@
 - 微信联系人
 - 微信群成员
 - 微信收藏
-- wechat history / messages / contacts
+- 收藏可视化 / 收藏报告 / 收藏分析
+- wechat history / messages / contacts / favorites report
 - wx-cli
 - 帮我看看微信里
 - 搜索微信消息
@@ -142,6 +143,35 @@ wx favorites --query "关键词"
 # 聊天统计（发言人、消息类型、活跃时段）
 wx stats "AI群"
 wx stats "AI群" --since 2026-01-01
+```
+
+### 收藏可视化报告（集成自 wechat-favorites-viz）
+
+```bash
+# 生成 HTML 报告（输出到 ~/wx-report/report.html）
+wx report
+
+# 指定输出目录和标题
+wx report -o ~/Desktop/my-report -t "2026 收藏回顾"
+
+# 生成后自动打开浏览器（macOS）
+wx report --open
+```
+
+**报告内容：**
+- 统计卡片：总数、跨越天数、日均、来源数
+- 亮点发现：最忙日、最爱来源、主力类型
+- 月度趋势折线图 + 类型分布甜甜圈图
+- 来源 Top 15 水平柱状图
+- 活跃热力图（星期 × 小时）
+- 词云 + 标签云
+- 收藏浏览区：按类型/标签筛选 + 全文搜索 + 分页 + 详情弹窗
+
+**前置条件：** Python 3.9+，`wx init` 已完成（favorite.db 解密密钥已存入）
+
+```bash
+# 首次使用需安装 Python 依赖（仅 pycryptodome，用于 wx init 的解密步骤）
+pip3 install pycryptodome
 ```
 
 ### 导出

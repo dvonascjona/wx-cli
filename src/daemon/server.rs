@@ -226,6 +226,12 @@ async fn dispatch(
                 Err(e) => Response::err(e.to_string()),
             }
         }
+        FavDbPath => {
+            match query::q_fav_db_path(db).await {
+                Ok(v) => Response::ok(v),
+                Err(e) => Response::err(e.to_string()),
+            }
+        }
         Stats { chat, since, until } => {
             let names_snapshot = match clone_names(names) {
                 Ok(n) => n,
